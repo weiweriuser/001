@@ -13,22 +13,31 @@ jobs:
   fetch-webp:
     runs-on: ubuntu-latest
     steps:
-      - name: Download WEBP
+      - name: Download current IMAGE WEBPs
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p out
-          curl --fail --location --retry 3 --connect-timeout 20 --max-time 60 \
-            -H 'User-Agent: Mozilla/5.0' \
-            'https://aops.xinke081.com/jkco./POP/main/main_20260820.webp' \
-            -o out/main_20260820.webp
-          file out/main_20260820.webp
-          sha256sum out/main_20260820.webp
-          stat -c '%s bytes' out/main_20260820.webp
+          fetch() {
+            url="$1"
+            name="$2"
+            curl --fail --location --retry 3 --connect-timeout 20 --max-time 60 \
+              -H 'User-Agent: Mozilla/5.0' "$url" -o "out/$name"
+            file "out/$name"
+            sha256sum "out/$name"
+          }
+          fetch 'https://aops.xinke081.com/jkco./POP/main/main_20260820.webp' 'pop_20260820.webp'
+          fetch 'https://aops.xinke081.com/jkco./POP/main/main_20260813.webp' 'pop_20260813.webp'
+          fetch 'https://aops.xinke081.com/jkco./banner/jkad/topic_ad_banner_440x580_20260820.webp' 'topic_20260820.webp'
+          fetch 'https://aops.xinke081.com/jkco./banner/jkad/banner_440x580_20260813.webp' 'topic_20260813.webp'
+          fetch 'https://aops.xinke081.com/jkco./tab/tab_50x50_20260820.webp' 'tab_20260820.webp'
+          fetch 'https://aops.xinke081.com/jkco./tab/tab_50x50_20260813.webp' 'tab_20260813.webp'
+          fetch 'https://aops.xinke081.com/jkco./stream/jkad/stream_banner_596x316_20260820.webp' 'stream_20260820.webp'
+          fetch 'https://aops.xinke081.com/jkco./stream/jkad/stream_banner_596x316_20260813.webp' 'stream_20260813.webp'
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: jk-webp-test
-          path: out/main_20260820.webp
+          name: jk-webp-current-batch
+          path: out/*.webp
           if-no-files-found: error
           retention-days: 1
